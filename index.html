@@ -61,7 +61,7 @@
   <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-messaging-compat.js"></script>
   <script>
-    APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbzHnfFDdbPquro0uQzuzb5HLMc_BrK0HT5RVfrgRRVNAomhi2HC2GMWECKQamSxN3bvEw/exec';
+    const APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbzHnfFDdbPquro0uQzuzb5HLMc_BrK0HT5RVfrgRRVNAomhi2HC2GMWECKQamSxN3bvEw/exec';
     const FIREBASE_CONFIG={apiKey:'AIzaSyBK8rLM-6L3a1PycWKS4S6jeoNlV282SJg',authDomain:'kensington-work-orders.firebaseapp.com',projectId:'kensington-work-orders',storageBucket:'kensington-work-orders.firebasestorage.app',messagingSenderId:'707805815423',appId:'1:707805815423:web:59a8744b54ea34e5aa554a'};
     const VAPID_KEY='BDOFltKg2yHiYh5nhbysr2gwTgEzg69GcK5mtVtwFxq4BiltbykBAN9WwFk05f10cIduLAYE7VvEG--Zh1lluE4';
     let firebaseMessaging=null,serviceWorkerRegistration=null,pushRegistrationOptions=null,currentPushRegistrationStatus=null,notificationSetupOpenedManually=false,pushBridgeWindow=null,pushBridgeReady=false,resolvePushBridgeReady=null;
@@ -117,6 +117,24 @@
       history.replaceState(null, '', homeUrl.toString());
       loadWorkOrdersApp();
     })
+    window.addEventListener('message', event => {
+      const message = event.data && typeof event.data === 'object' ? event.data : {};
+      if (message.type !== 'THING_NAVIGATE_JOB') return;
+      const senderOrigin = String(event.origin || '').toLowerCase();
+      const trustedAppsScriptSender =
+        senderOrigin === 'https://script.google.com' ||
+        senderOrigin.endsWith('.googleusercontent.com');
+      if (!trustedAppsScriptSender) return;
+      const workOrderNumber = String(message.workOrderNumber || '').trim();
+      if (!workOrderNumber) return;
+      const jobUrl = new URL(window.location.href);
+      jobUrl.search = '';
+      jobUrl.searchParams.set('job', workOrderNumber);
+      jobUrl.hash = '';
+      history.replaceState(null, '', jobUrl.toString());
+      loadWorkOrdersApp();
+    });
+
     const VEHICLE_FILTER_STORAGE_KEY = 'workOrdersPreferredVehicle';
     window.addEventListener('message', event => {
       const message = event.data && typeof event.data === 'object' ? event.data : {};
