@@ -1,4 +1,4 @@
-const SW_VERSION = "kens-jobs-fcm-v1";
+const SW_VERSION = "kens-jobs-fcm-scope-v2";
 
 importScripts(
   "https://www.gstatic.com/firebasejs/12.11.0/firebase-app-compat.js"
@@ -102,11 +102,21 @@ self.addEventListener(
     const notificationData =
       event.notification.data || {};
 
-    const targetUrl =
-      new URL(
-        notificationData.url || "./",
-        self.registration.scope
-      ).href;
+    // Build the destination inside this service worker's own scope.
+    // The same code therefore works under /testing/ and /jobs/.
+    // Never follow a cross-environment URL supplied by a push payload.
+    const scopeUrl = new URL(self.registration.scope);
+    let workOrderNumber = "";
+    try {
+      const suppliedUrl = new URL(notificationData.url || "./", scopeUrl);
+      workOrderNumber = suppliedUrl.searchParams.get("job") || "";
+    } catch (error) {
+      console.warn("[Service Worker] Invalid notification URL; opening app root.");
+    }
+    const targetUrl = new URL(
+      workOrderNumber ? "?job=" + encodeURIComponent(workOrderNumber) : "./",
+      scopeUrl
+    ).href;
 
     event.waitUntil(
       self.clients
