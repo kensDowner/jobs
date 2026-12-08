@@ -1,12 +1,19 @@
 {
-  "name": "Kensington Work Orders",
+  "name": "Kens Work Orders",
   "short_name": "Work Orders",
-  "description": "Kensington field work order application",
+  "description": "Kens field work order application",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#1565c0",
   "orientation": "any",
-  "icons": []
+  "icons": [
+    {
+      "src": "./thing.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
