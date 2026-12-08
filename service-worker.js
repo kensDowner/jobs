@@ -1,4 +1,4 @@
-const SW_VERSION = "kens-jobs-fcm-scope-v2";
+const SW_VERSION = "kens-jobs-fcm-scope-v3";
 
 importScripts(
   "https://www.gstatic.com/firebasejs/12.11.0/firebase-app-compat.js"
@@ -68,24 +68,29 @@ messaging.onBackgroundMessage(
       data.title ||
       "Kensington Work Orders";
 
-    const options = {
-      body:
-        notification.body ||
-        data.body ||
-        "You have a new Work Order.",
+     const options = {
+     body:
+     notification.body ||
+     data.body ||
+     "You have a new Work Order.",
+    
+     icon: "./thing.png",
+    
+     badge: "./smallthing.png",
+    
+     data: {
+     url:
+     data.url ||
+     "./"
+     },
+    
+     tag:
+     data.tag ||
+     "kens-work-order",
+    
+     renotify: true
+     };
 
-      data: {
-        url:
-          data.url ||
-          "./"
-      },
-
-      tag:
-        data.tag ||
-        "kens-work-order",
-
-      renotify: true
-    };
 
     return self.registration.showNotification(
       title,
